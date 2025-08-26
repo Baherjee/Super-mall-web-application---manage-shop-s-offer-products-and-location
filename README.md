@@ -1,0 +1,1 @@
+A Super Mall Web Application helps manage multiple shops, display products with offers, and provide location details. It allows adding and organizing shops, showcasing discounts, and linking mall locations via maps. The system improves shopping management, enhances customer convenience, and provides easy access to information in one place.
