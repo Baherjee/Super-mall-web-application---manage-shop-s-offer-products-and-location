@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Super Mall - Shop & Product Manager</title>
+  <style>
+    :root{--accent:#0b6ef6;--muted:#666;--bg:#f6f8fb}
+    body{font-family:Inter, system-ui, Arial; margin:0; background:var(--bg); color:#222}
+    header{background:#fff;padding:18px 22px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-size:18px}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 6px 18px rgba(10,20,40,.04)}
+    form{display:grid;gap:8px}
+    label{font-size:13px;color:var(--muted)}
+    input,select,textarea{padding:8px;border:1px solid #e6eef9;border-radius:6px;font-size:14px}
+    button{padding:10px 12px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    .list{max-height:420px;overflow:auto;margin-top:8px}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;border:1px solid #f0f4fb;margin-bottom:8px}
+    .meta{font-size:13px;color:var(--muted)}
+    .actions button{margin-left:6px;background:#e9eefc;color:#05326a;padding:6px 8px;border-radius:6px}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f7ff;color:#034ea6;font-size:12px}
+    .offer{color:#b33;font-weight:600}
+    .map-link{font-size:13px;color:var(--accent);text-decoration:none}
+    @media (max-width:880px){.grid{grid-template-columns:1fr} .container{padding:12px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Super Mall — Shop & Product Manager</h1>
+    <div class="muted">Single-file demo • uses localStorage</div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin-top:0">Add / Edit Shop</h2>
+        <form id="shopForm">
+          <input type="hidden" id="shopId" />
+          <div>
+            <label>Shop Name</label>
+            <input id="shopName" required placeholder="e.g. Trendy Fashion" />
+          </div>
+          <div>
+            <label>Category</label>
+            <input id="shopCategory" placeholder="e.g. Clothing" />
+          </div>
+          <div>
+            <label>Address</label>
+            <textarea id="shopAddress" rows="2" placeholder="Street, city"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label>Latitude (optional)</label>
+              <input id="shopLat" placeholder="e.g. 12.9716" />
+            </div>
+            <div>
+              <label>Longitude (optional)</label>
+              <input id="shopLng" placeholder="e.g. 77.5946" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="submit">Save Shop</button>
+            <button type="button" id="resetShop" style="background:#ddd;color:#111">Reset</button>
+          </div>
+          <p class="muted">Tip: leave lat/lng blank to search by address later.</p>
+        </form>
+
+        <hr />
+        <h3 style="margin:6px 0">Shops</h3>
+        <div class="list" id="shopsList"></div>
+      </section>
+
+      <aside class="card">
+        <h2 style="margin-top:0">Add Product / Offer</h2>
+        <form id="productForm">
+          <input type="hidden" id="prodId" />
+          <div>
+            <label>Shop</label>
+            <select id="prodShop" required><option value="">-- pick shop --</option></select>
+          </div>
+          <div>
+            <label>Product Name</label>
+            <input id="prodName" required placeholder="e.g. Denim Jacket" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label>Price</label>
+              <input id="prodPrice" type="number" step="0.01" required />
+            </div>
+            <div>
+              <label>Offer (%)</label>
+              <input id="prodOffer" type="number" min="0" max="100" value="0" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="submit">Save Product</button>
+            <button type="button" id="resetProd" style="background:#ddd;color:#111">Reset</button>
+          </div>
+        </form>
+
+        <hr />
+        <h3 style="margin:6px 0">Products</h3>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input id="searchProduct" placeholder="Search product or shop" style="flex:1" />
+          <select id="filterOffers"><option value="all">All</option><option value="offers">Only offers</option></select>
+        </div>
+        <div class="list" id="productsList"></div>
+      </aside>
+    </div>
+
+    <section style="margin-top:18px" class="card">
+      <h2 style="margin-top:0">Quick Actions & Export</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button id="exportData">Export JSON</button>
+        <button id="importDataBtn" style="background:#fff;color:#111;border:1px solid #ddd">Import JSON</button>
+        <input type="file" id="importFile" style="display:none" accept="application/json" />
+        <button id="clearAll" style="background:#f66">Clear All Data</button>
+        <a id="openMaps" class="map-link" target="_blank">Open Mall in Maps</a>
+      </div>
+      <p class="muted" style="margin-top:8px">Export data to backup or share. Opening maps will center on the first shop that has coordinates or search the mall address.</p>
+    </section>
+  </main>
+
+  <script>
+    // Simple Super Mall manager using localStorage
+    const LS_KEY = 'super_mall_data_v1'
+
+    let state = {shops: [], products: []}
+
+    // ------ helpers ------
+    const $ = id => document.getElementById(id)
+    const saveState = () => localStorage.setItem(LS_KEY, JSON.stringify(state))
+    const loadState = () => {
+      const raw = localStorage.getItem(LS_KEY)
+      if(raw) state = JSON.parse(raw)
+      renderAll()
+    }
+
+    // ------ Shops ------
+    const shopForm = $('shopForm')
+    const shopsList = $('shopsList')
+    const prodShop = $('prodShop')
+
+    shopForm.addEventListener('submit', e => {
+      e.preventDefault()
+      const id = $('shopId').value || Date.now().toString()
+      const shop = {
+        id,
+        name: $('shopName').value.trim(),
+        category: $('shopCategory').value.trim(),
+        address: $('shopAddress').value.trim(),
+        lat: $('shopLat').value.trim(),
+        lng: $('shopLng').value.trim()
+      }
+      const exists = state.shops.find(s=>s.id===id)
+      if(exists){
+        state.shops = state.shops.map(s=> s.id===id ? shop : s)
+      } else state.shops.push(shop)
+      saveState()
+      renderAll()
+      shopForm.reset()
+      $('shopId').value = ''
+    })
+
+    $('resetShop').addEventListener('click', ()=>{shopForm.reset();$('shopId').value='';})
+
+    function renderShops(){
+      shopsList.innerHTML = ''
+      if(state.shops.length===0){shopsList.innerHTML = '<div class="muted">No shops yet. Add one using the form above.</div>'; return}
+      state.shops.forEach(shop => {
+        const div = document.createElement('div'); div.className='item'
+        const left = document.createElement('div')
+        left.innerHTML = `<strong>${escapeHtml(shop.name)}</strong><div class="meta">${escapeHtml(shop.category)} — ${escapeHtml(shop.address || '')}</div>`
+        const right = document.createElement('div'); right.className='actions'
+
+        const mapBtn = document.createElement('button'); mapBtn.textContent='Map'
+        mapBtn.onclick = ()=> openMapForShop(shop)
+
+        const editBtn = document.createElement('button'); editBtn.textContent='Edit'
+        editBtn.onclick = ()=> populateShopForm(shop)
+
+        const delBtn = document.createElement('button'); delBtn.textContent='Delete'; delBtn.style.background='#fee'
+        delBtn.onclick = ()=> { if(confirm('Delete shop and its products?')){ deleteShop(shop.id) }}
+
+        right.append(mapBtn, editBtn, delBtn)
+        div.append(left,right)
+        shopsList.append(div)
+      })
+
+      // update shop select
+      prodShop.innerHTML = '<option value="">-- pick shop --</option>'
+      state.shops.forEach(s=>{
+        const opt = document.createElement('option'); opt.value=s.id; opt.textContent=s.name; prodShop.append(opt)
+      })
+    }
+
+    function populateShopForm(shop){
+      $('shopId').value=shop.id
+      $('shopName').value=shop.name
+      $('shopCategory').value=shop.category
+      $('shopAddress').value=shop.address
+      $('shopLat').value=shop.lat
+      $('shopLng').value=shop.lng
+      window.scrollTo({top:0,behavior:'smooth'})
+    }
+
+    function deleteShop(id){
+      state.shops = state.shops.filter(s=>s.id!==id)
+      state.products = state.products.filter(p=>p.shopId!==id)
+      saveState(); renderAll()
+    }
+
+    function openMapForShop(shop){
+      if(shop.lat && shop.lng){
+        window.open(`https://www.google.com/maps/@${shop.lat},${shop.lng},17z`,'_blank')
+      } else if(shop.address){
+        window.open(`https://www.google.com/maps/search/${encodeURIComponent(shop.address)}`,'_blank')
+      } else alert('No location data for this shop.')
+    }
+
+    // ------ Products ------
+    const productForm = $('productForm')
+    const productsList = $('productsList')
+
+    productForm.addEventListener('submit', e=>{
+      e.preventDefault()
+      const id = $('prodId').value || Date.now().toString()
+      const product = {
+        id,
+        shopId: $('prodShop').value,
+        name: $('prodName').value.trim(),
+        price: parseFloat($('prodPrice').value) || 0,
+        offerPercent: parseFloat($('prodOffer').value) || 0
+      }
+      if(!product.shopId){alert('Please select a shop'); return}
+      const exists = state.products.find(p=>p.id===id)
+      if(exists) state.products = state.products.map(p=> p.id===id?product:p)
+      else state.products.push(product)
+      saveState(); renderAll(); productForm.reset(); $('prodId').value=''
+    })
+
+    $('resetProd').addEventListener('click', ()=>{productForm.reset();$('prodId').value='';})
+
+    function renderProducts(){
+      productsList.innerHTML=''
+      const query = $('searchProduct').value.trim().toLowerCase()
+      const filterOffers = $('filterOffers').value
+      let list = state.products.slice()
+      if(query) list = list.filter(p=> p.name.toLowerCase().includes(query) || (getShopName(p.shopId)||'').toLowerCase().includes(query))
+      if(filterOffers==='offers') list = list.filter(p=> p.offerPercent>0)
+      if(list.length===0){productsList.innerHTML='<div class="muted">No products found.</div>';return}
+
+      list.forEach(prod=>{
+        const shopName = getShopName(prod.shopId) || '—'
+        const div = document.createElement('div'); div.className='item'
+        const left = document.createElement('div')
+        const discounted = prod.offerPercent>0 ? (prod.price*(1-prod.offerPercent/100)).toFixed(2) : ''
+        left.innerHTML = `<strong>${escapeHtml(prod.name)}</strong> <div class="meta">${escapeHtml(shopName)} • ₹${prod.price.toFixed(2)} ${prod.offerPercent>0?`<span class="offer">(${prod.offerPercent}% → ₹${discounted})</span>`:''}</div>`
+        const right = document.createElement('div'); right.className='actions'
+        const edit = document.createElement('button'); edit.textContent='Edit'; edit.onclick=()=> populateProductForm(prod)
+        const del = document.createElement('button'); del.textContent='Delete'; del.onclick=()=>{ if(confirm('Delete product?')){ state.products = state.products.filter(p=>p.id!==prod.id); saveState(); renderAll() }}
+        right.append(edit,del)
+        div.append(left,right)
+        productsList.append(div)
+      })
+    }
+
+    function populateProductForm(prod){
+      $('prodId').value=prod.id
+      $('prodShop').value=prod.shopId
+      $('prodName').value=prod.name
+      $('prodPrice').value=prod.price
+      $('prodOffer').value=prod.offerPercent
+      window.scrollTo({top:0,behavior:'smooth'})
+    }
+
+    function getShopName(id){ const s = state.shops.find(x=>x.id===id); return s? s.name : '' }
+
+    // ------ search & filters events ------
+    $('searchProduct').addEventListener('input', debounce(renderProducts, 220))
+    $('filterOffers').addEventListener('change', renderProducts)
+
+    // ------ export / import / clear ------
+    $('exportData').addEventListener('click', ()=>{
+      const dataStr = JSON.stringify(state, null, 2)
+      const blob = new Blob([dataStr],{type:'application/json'})
+      const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='super_mall_data.json'; a.click()
+    })
+
+    $('importDataBtn').addEventListener('click', ()=>$('importFile').click())
+    $('importFile').addEventListener('change', e=>{
+      const f = e.target.files[0]; if(!f) return
+      const reader = new FileReader(); reader.onload = ()=>{
+        try{ const obj = JSON.parse(reader.result); if(obj.shops && obj.products){ state = obj; saveState(); renderAll(); alert('Imported successfully') } else alert('Invalid file format') }
+        catch(err){ alert('Invalid JSON') }
+      }; reader.readAsText(f)
+    })
+
+    $('clearAll').addEventListener('click', ()=>{ if(confirm('Clear all shops and products?')){ state={shops:[],products:[]}; saveState(); renderAll() }})
+
+    // openMaps link
+    $('openMaps').addEventListener('click', e=>{
+      const s = state.shops.find(s=>s.lat && s.lng) || state.shops[0]
+      if(!s){ e.preventDefault(); alert('No shops available to open in maps') ; return }
+      if(s.lat&&s.lng) $('openMaps').href = `https://www.google.com/maps/@${s.lat},${s.lng},16z`
+      else $('openMaps').href = `https://www.google.com/maps/search/${encodeURIComponent(s.address || s.name)}`
+    })
+
+    // ------ render all ------
+    function renderAll(){ renderShops(); renderProducts(); }
+
+    // ------ utils ------
+    function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+    function debounce(fn,ms=200){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms) }}
+
+    // initial load
+    loadState()
+  </script>
+</body>
+</html>
